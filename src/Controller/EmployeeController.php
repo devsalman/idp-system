@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Employee;
 use App\Form\EmployeeType;
 use App\Repository\EmployeeRepository;
+use App\Service\VcInvitationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -68,5 +69,32 @@ class EmployeeController extends AbstractController
             'employee' => $employee,
             'form' => $form,
         ]);
+    }
+
+    #[Route('/employees/{id}/vc-request', name: 'app_employee_vc_request', methods: ['POST'])]
+    public function vcRequest(
+        Request $request,
+        EmployeeRepository $employeeRepository,
+        VcInvitationService $invitation,
+        int $id,
+    ): Response {
+        $employee = $employeeRepository->find($id);
+
+        if (!$employee instanceof Employee) {
+            throw $this->createNotFoundException('Pegawai tidak ditemukan.');
+        }
+
+        if (!$this->isCsrfTokenValid('vc_request', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        try {
+            $invitation->send($employee);
+            $this->addFlash('success', sprintf('Undangan VC telah dikirim ke email %s.', $employee->getEmail()));
+        } catch (\Throwable $e) {
+            $this->addFlash('danger', 'Gagal mengirim undangan VC: '.$e->getMessage());
+        }
+
+        return $this->redirectToRoute('app_employee_show', ['id' => $employee->getId()]);
     }
 }

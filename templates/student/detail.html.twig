@@ -13,6 +13,11 @@
   {{ message }}
 </div>
 {% endfor %}
+{% for message in app.flashes('danger') %}
+<div class="mb-6 flex items-center gap-3 rounded-lg border border-error-200 bg-error-50 px-4 py-3 text-theme-sm text-error-700 dark:border-error-500/20 dark:bg-error-500/10 dark:text-error-400">
+  {{ message }}
+</div>
+{% endfor %}
 
 <div
   class="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
@@ -152,5 +157,31 @@
     </div>
   </div>
   {{ form_end(form) }}
+</div>
+
+<div
+  class="mt-6 rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
+>
+  <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-gray-800">
+    <div>
+      <h3 class="text-sm font-semibold text-gray-800 dark:text-white/90">
+        Undangan Verifiable Credential
+      </h3>
+      <p class="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+        Kirim tautan klaim + kode QR ke email mahasiswa untuk mengklaim kredensial SSI.
+      </p>
+    </div>
+  </div>
+  <div class="px-5 py-6 sm:px-6">
+    <form method="post" action="{{ path('app_student_vc_request', { id: student.id }) }}">
+      <input type="hidden" name="_token" value="{{ csrf_token('vc_request') }}" />
+      <button
+        type="submit"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 py-3 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600"
+      >
+        Kirim Undangan VC
+      </button>
+    </form>
+  </div>
 </div>
 {% endblock %}

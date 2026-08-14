@@ -14,3 +14,12 @@
 /assets/node_modules/
 /assets/public/
 ###< tailadmin frontend build artifacts ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> symfony/secrets ###
+/config/secrets/*/*.decrypt.private.php
+###< symfony/secrets ###
